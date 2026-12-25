@@ -363,21 +363,73 @@ export default function App() {
           </div>
         </div>
       )}
-                <button
-                  onClick={handleCheckout}
-                  disabled={sending}
-                  style={{
-                    width: "100%",
-                    padding: "14px",
-                    borderRadius: "12px",
-                    border: "none",
-                    background: BRAND.accentColor,
-                    color: "#fff",
-                    fontSize: "15px",
-                    fontWeight: 900,
-                    marginTop: "10px",
-                  }}
-                >
+                      {screen === "cart" && (
+        <div style={{ padding: "14px" }}>
+          <h2 style={{ fontSize: "19px", fontWeight: 900, marginBottom: "12px" }}>Корзина</h2>
+          {cart.length === 0 ? (
+            <div style={{ background: "#15171e", borderRadius: "14px", padding: "28px 16px", textAlign: "center", color: "#9ca3af", fontSize: "14px" }}>
+              Корзина пуста. Выберите что-нибудь вкусное в меню!
+            </div>
+          ) : (
+            <>
+              <div style={{ background: "#15171e", border: `1px solid ${hasGift ? "#22c55e" : BRAND.accentColor}`, borderRadius: "12px", padding: "10px 12px", marginBottom: "12px" }}>
+                <div style={{ fontSize: "12px", fontWeight: 800, marginBottom: "6px" }}>
+                  {hasGift ? `🎁 Подарок разблокирован: ${BRAND.giftTitle}` : `🎁 До подарка (${BRAND.giftTitle}) осталось ${leftForGift} ₽`}
+                </div>
+                <div style={{ height: "6px", background: "#0b0c10", borderRadius: "6px", overflow: "hidden" }}>
+                  <div style={{ height: "100%", width: `${Math.min(100, Math.round((afterDiscount / BRAND.giftThreshold) * 100))}%`, background: hasGift ? "#22c55e" : BRAND.accentColor }} />
+                </div>
+              </div>
+
+              <div style={{ display: "grid", gap: "8px", marginBottom: "14px" }}>
+                {cart.map((line) => {
+                  const unitPrice = line.item.price + line.selectedAddons.reduce((s, a) => s + a.price, 0);
+                  return (
+                    <div key={line.key} style={{ background: "#15171e", borderRadius: "12px", padding: "10px 12px", display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px" }}>
+                      <div style={{ flex: 1 }}>
+                        <div style={{ fontWeight: 800, fontSize: "13px" }}>{line.item.title}</div>
+                        {line.selectedAddons.length > 0 && (
+                          <div style={{ fontSize: "11px", color: BRAND.accentColor }}>+ {line.selectedAddons.map((a) => a.name).join(", ")}</div>
+                        )}
+                        <div style={{ fontSize: "12px", color: "#9ca3af", marginTop: "2px" }}>{unitPrice * line.qty} ₽</div>
+                      </div>
+                      <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                        <button onClick={() => changeQty(line.key, -1)} style={{ width: "28px", height: "28px", borderRadius: "8px", border: "none", background: "#0b0c10", color: "#fff", fontWeight: 900 }}>−</button>
+                        <span style={{ fontWeight: 800, fontSize: "14px" }}>{line.qty}</span>
+                        <button onClick={() => changeQty(line.key, 1)} style={{ width: "28px", height: "28px", borderRadius: "8px", border: "none", background: BRAND.accentColor, color: "#fff", fontWeight: 900 }}>+</button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px", marginBottom: "12px" }}>
+                <button onClick={() => setMode("delivery")} style={{ padding: "10px", borderRadius: "10px", border: "none", background: mode === "delivery" ? BRAND.accentColor : "#15171e", color: "#fff", fontWeight: 800, fontSize: "12px" }}>Доставка</button>
+                <button onClick={() => setMode("pickup")} style={{ padding: "10px", borderRadius: "10px", border: "none", background: mode === "pickup" ? BRAND.accentColor : "#15171e", color: "#fff", fontWeight: 800, fontSize: "12px" }}>Самовывоз (−{BRAND.pickupDiscountPercent}%)</button>
+              </div>
+
+              <div style={{ display: "grid", gap: "8px", marginBottom: "14px" }}>
+                <input value={customerName} onChange={(e) => setCustomerName(e.target.value)} placeholder="Ваше имя *" style={{ padding: "11px", borderRadius: "10px", border: "1px solid rgba(255,255,255,0.12)", background: "#15171e", color: "#fff", fontSize: "13px" }} />
+                <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Телефон *" style={{ padding: "11px", borderRadius: "10px", border: "1px solid rgba(255,255,255,0.12)", background: "#15171e", color: "#fff", fontSize: "13px" }} />
+                {mode === "delivery" && (
+                  <input value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Улица, дом, подъезд, квартира *" style={{ padding: "11px", borderRadius: "10px", border: "1px solid rgba(255,255,255,0.12)", background: "#15171e", color: "#fff", fontSize: "13px" }} />
+                )}
+                <select value={payment} onChange={(e) => setPayment(e.target.value as "transfer" | "cash" | "card_courier")} style={{ padding: "11px", borderRadius: "10px", border: "1px solid rgba(255,255,255,0.12)", background: "#15171e", color: "#fff", fontSize: "13px" }}>
+                  <option value="transfer">Перевод на карту при получении</option>
+                  <option value="card_courier">Картой курьеру (терминал)</option>
+                  <option value="cash">Наличными курьеру</option>
+                </select>
+                <input value={comment} onChange={(e) => setComment(e.target.value)} placeholder="Комментарий к заказу (приборы, домофон)" style={{ padding: "11px", borderRadius: "10px", border: "1px solid rgba(255,255,255,0.12)", background: "#15171e", color: "#fff", fontSize: "13px" }} />
+              </div>
+
+              <div style={{ background: "#15171e", borderRadius: "12px", padding: "12px", marginBottom: "12px", fontSize: "13px" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "4px" }}><span style={{ color: "#9ca3af" }}>Блюда:</span><span>{subtotal} ₽</span></div>
+                {pickupDiscount > 0 && (
+                  <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "4px", color: "#22c55e" }}><span>Скидка за самовывоз:</span><span>−{pickupDiscount} ₽</span></div>
+                )}
+                <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "8px" }}><span style={{ color: "#9ca3af" }}>Доставка:</span><span>{deliveryFee === 0 ? "Бесплатно" : `${deliveryFee} ₽`}</span></div>
+                <div style={{ display: "flex", justifyContent: "space-between", fontSize: "16px", fontWeight: 900 }}><span>Итого к оплате:</span><span>{finalTotal} ₽</span></div>
+                <button onClick={handleCheckout} disabled={sending} style={{ width: "100%", padding: "14px", borderRadius: "12px", border: "none", background: BRAND.accentColor, color: "#fff", fontSize: "15px", fontWeight: 900, marginTop: "10px" }}>
                   {sending ? "Отправка заказа..." : `Оформить заказ · ${finalTotal} ₽`}
                 </button>
               </div>
@@ -385,6 +437,7 @@ export default function App() {
           )}
         </div>
       )}
+
 
       {screen === "orders" && (
         <div style={{ padding: "14px" }}>
