@@ -26,8 +26,12 @@ jobs:
 
       - name: Install and build web
         run: |
+          mkdir -p src/components
+          mv src/src/components/AdminPanel.tsx src/components/AdminPanel.tsx 2>/dev/null || true
+          rm -rf src/src
           npm install
           npm run build
+          
 
       - name: Initialize Capacitor Android
         run: |
