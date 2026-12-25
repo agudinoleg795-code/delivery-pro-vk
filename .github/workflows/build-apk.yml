@@ -1,0 +1,63 @@
+name: Build Delivery APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Install and build web
+        run: |
+          npm install
+          npm run build
+
+      - name: Initialize Capacitor Android
+        run: |
+          cat << 'EOF' > capacitor.config.json
+          {
+            "appId": "ru.delivery.pro.vk",
+            "appName": "ОГОНЬ И РИС",
+            "webDir": "dist",
+            "server": {
+              "androidScheme": "https"
+            }
+          }
+          EOF
+          npx cap add android
+          sed -i 's/<application/<uses-permission android:name="android.permission.INTERNET" \/>\n    <application/' android/app/src/main/AndroidManifest.xml
+          npx cap sync android
+          sed -i 's/<activity/<activity android:screenOrientation="portrait"/' android/app/src/main/AndroidManifest.xml
+
+      - name: Build and Sign Release APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleRelease
+          BUILD_TOOLS=$(ls -d $ANDROID_HOME/build-tools/* | tail -n 1)
+          $BUILD_TOOLS/zipalign -v -p 4 app/build/outputs/apk/release/app-release-unsigned.apk app/build/outputs/apk/release/aligned.apk
+          keytool -genkey -v -keystore release-key.jks -keyalg RSA -keysize 2048 -validity 10000 -alias deliverykey -storepass 123456 -keypass 123456 -dname "CN=DeliveryPro, OU=Dev, O=Studio, L=Voronezh, ST=Voronezh, C=RU"
+          $BUILD_TOOLS/apksigner sign --ks release-key.jks --ks-pass pass:123456 --key-pass pass:123456 --out app/build/outputs/apk/release/DeliveryPro-RuStore.apk app/build/outputs/apk/release/aligned.apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: DeliveryPro-VK-APK
+          path: android/app/build/outputs/apk/release/DeliveryPro-RuStore.apk
