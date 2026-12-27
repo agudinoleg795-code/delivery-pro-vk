@@ -6,20 +6,52 @@
 }
 
 body {
-  background: #0b0c10;
+  background: radial-gradient(circle at 50% 0%, #1a1210 0%, #090a0f 45%, #07080c 100%);
   color: #ffffff;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
   overflow-x: hidden;
   user-select: none;
+  min-height: 100vh;
 }
 
 input,
 textarea,
 select {
   user-select: text;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  border-color: #ff5500 !important;
+  box-shadow: 0 0 0 3px rgba(255, 85, 0, 0.18);
+}
+
+button {
+  cursor: pointer;
+  transition: transform 0.12s ease, opacity 0.15s ease, box-shadow 0.2s ease;
+}
+
+button:active {
+  transform: scale(0.96);
 }
 
 ::-webkit-scrollbar {
   width: 0px;
   height: 0px;
+}
+
+@keyframes pulseGlow {
+  0%, 100% {
+    box-shadow: 0 6px 22px rgba(255, 85, 0, 0.35);
+  }
+  50% {
+    box-shadow: 0 8px 28px rgba(255, 85, 0, 0.6);
+  }
+}
+
+.fire-glow {
+  animation: pulseGlow 2.8s infinite ease-in-out;
 }
